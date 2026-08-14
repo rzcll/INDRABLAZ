@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>INDRA BLAZ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #f8fafc;
+            background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        
+        .text-gradient {
+            background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 10px 40px -10px rgba(0,0,0,0.08);
+        }
+
+        .btn-hover-effect {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-hover-effect:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+
+        .upload-zone {
+            transition: all 0.3s ease;
+            background-size: 200% 200%;
+        }
+        .upload-zone:hover {
+            background-position: right center;
+            border-color: #6366f1;
+        }
+
+        /* Custom scrollbar untuk terminal log */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col items-center py-10 px-4 sm:px-6">
+
+    <header class="text-center mb-10 w-full max-w-4xl">
+        <div class="inline-flex items-center justify-center p-3 bg-white rounded-2xl shadow-sm border border-slate-100 mb-4">
+            <svg class="w-8 h-8 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+            </svg>
+        </div>
+        <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight mb-2 text-gradient uppercase">INDRA BLAZ</h1>
+        <p class="text-slate-500 text-sm md:text-base font-medium">Data Processing Engine v2.0</p>
+    </header>
+
+    <main class="w-full max-w-4xl space-y-6">
+        
+        <div class="glass-card p-6 md:p-10 rounded-3xl text-center relative overflow-hidden group">
+            <div class="absolute inset-0 bg-gradient-to-br from-blue-50/50 to-purple-50/50 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+            
+            <div class="relative z-10">
+                <h2 class="text-2xl font-bold text-slate-800 mb-2">Mulai Pemrosesan</h2>
+                <p class="text-slate-500 mb-8 max-w-md mx-auto text-sm">Pilih input data Anda. Sistem cerdas kami akan memilah dan mengeksekusi secara otomatis berdasarkan format nama file.</p>
+                
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6">
+                    <!-- Tombol Upload Folder -->
+                    <label class="w-full sm:w-auto flex-1 max-w-[240px] upload-zone bg-white border-2 border-slate-200 border-dashed hover:bg-slate-50 text-slate-700 font-semibold py-5 px-6 rounded-2xl cursor-pointer flex flex-col items-center justify-center gap-3">
+                        <div class="bg-blue-100 text-blue-600 p-3 rounded-xl">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path></svg>
+                        </div>
+                        <div class="text-center">
+                            <span class="block text-base text-slate-800">Upload Folder</span>
+                            <span class="block text-xs text-slate-400 font-normal mt-1">Satu folder sekaligus</span>
+                        </div>
+                        <input type="file" id="inputFolder" webkitdirectory directory multiple class="hidden" />
+                    </label>
+
+                    <span class="text-slate-300 text-sm font-bold">ATAU</span>
+
+                    <!-- Tombol Upload File -->
+                    <label class="w-full sm:w-auto flex-1 max-w-[240px] upload-zone bg-white border-2 border-slate-200 border-dashed hover:bg-slate-50 text-slate-700 font-semibold py-5 px-6 rounded-2xl cursor-pointer flex flex-col items-center justify-center gap-3">
+                        <div class="bg-purple-100 text-purple-600 p-3 rounded-xl">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        </div>
+                        <div class="text-center">
+                            <span class="block text-base text-slate-800">Upload File</span>
+                            <span class="block text-xs text-slate-400 font-normal mt-1">Pilih beberapa file Excel</span>
+                        </div>
+                        <input type="file" id="inputFile" multiple accept=".xlsx, .xls, .csv" class="hidden" />
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div id="statusSection" class="hidden glass-card p-6 md:p-8 rounded-3xl transition-all duration-500">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="font-bold text-slate-800 flex items-center text-lg">
+                    <svg class="w-5 h-5 mr-2 text-emerald-500" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                    </svg>
+                    Ringkasan Analisis
+                </h3>
+            </div>
+            
+            <!-- Cards Statistik -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                <div class="p-4 bg-white rounded-2xl border border-slate-100 shadow-sm flex flex-col justify-center">
+                    <p class="text-xs text-slate-400 uppercase font-semibold tracking-wider mb-1">Total File</p>
+                    <p id="statFiles" class="text-3xl font-extrabold text-slate-700">0</p>
+                </div>
+                <div class="p-4 bg-blue-50/50 rounded-2xl border border-blue-100 shadow-sm flex flex-col justify-center">
+                    <p class="text-xs text-blue-500 uppercase font-semibold tracking-wider mb-1">Mature (EO)</p>
+                    <p id="statDewasa" class="text-3xl font-extrabold text-blue-700">0</p>
+                </div>
+                <div class="p-4 bg-purple-50/50 rounded-2xl border border-purple-100 shadow-sm flex flex-col justify-center">
+                    <p class="text-xs text-purple-500 uppercase font-semibold tracking-wider mb-1">Elderly (GK)</p>
+                    <p id="statLansia" class="text-3xl font-extrabold text-purple-700">0</p>
+                </div>
+                <div class="p-4 bg-emerald-50/50 rounded-2xl border border-emerald-100 shadow-sm flex flex-col justify-center relative overflow-hidden">
+                    <div class="absolute -right-2 -top-2 w-16 h-16 bg-emerald-200 rounded-full opacity-20"></div>
+                    <p class="text-xs text-emerald-600 uppercase font-semibold tracking-wider mb-1 z-10">Data Terekstrak</p>
+                    <p id="statFiltered" class="text-3xl font-extrabold text-emerald-700 z-10">0</p>
+                </div>
+            </div>
+            
+            <!-- Progress Bar -->
+            <div id="loadingBarContainer" class="hidden mb-8">
+                <div class="flex justify-between text-xs text-slate-500 mb-2 font-medium">
+                    <span id="loadingText" class="animate-pulse">Memproses file...</span>
+                    <span id="loadingPercent" class="font-bold text-indigo-600">0%</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden shadow-inner">
+                    <div id="loadingBar" class="bg-gradient-to-r from-blue-500 to-indigo-600 h-2 rounded-full transition-all duration-300 relative" style="width: 0%">
+                        <div class="absolute top-0 left-0 bottom-0 right-0 bg-white/20"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="downloadContainer" class="hidden flex-col sm:flex-row gap-4 mt-8">
+                <button id="btnDown1844" class="btn-hover-effect flex-1 bg-gradient-to-b from-blue-500 to-blue-600 text-white py-3 px-2 rounded-2xl shadow-lg border border-blue-400 flex flex-col items-center justify-center text-sm">
+                    <svg class="w-5 h-5 mb-1 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    <span class="font-bold tracking-wide">dataindra.csv</span>
+                    <span class="text-[10px] text-blue-100 mt-0.5 font-medium bg-blue-700/50 px-2 py-0.5 rounded-full">18 - 44 TAHUN</span>
+                </button>
+                <button id="btnDown4559" class="btn-hover-effect flex-1 bg-gradient-to-b from-indigo-500 to-indigo-600 text-white py-3 px-2 rounded-2xl shadow-lg border border-indigo-400 flex flex-col items-center justify-center text-sm">
+                    <svg class="w-5 h-5 mb-1 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    <span class="font-bold tracking-wide">dataindra.csv</span>
+                    <span class="text-[10px] text-indigo-100 mt-0.5 font-medium bg-indigo-700/50 px-2 py-0.5 rounded-full">45 - 59 TAHUN</span>
+                </button>
+                <button id="btnDown60" class="btn-hover-effect flex-1 bg-gradient-to-b from-purple-500 to-purple-600 text-white py-3 px-2 rounded-2xl shadow-lg border border-purple-400 flex flex-col items-center justify-center text-sm">
+                    <svg class="w-5 h-5 mb-1 opacity-80" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                    <span class="font-bold tracking-wide">dataindra.csv</span>
+                    <span class="text-[10px] text-purple-100 mt-0.5 font-medium bg-purple-700/50 px-2 py-0.5 rounded-full">60+ TAHUN</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 shadow-sm border border-slate-200 bg-[#0f172a]">
+            <div class="flex items-center gap-2 mb-3 px-1 border-b border-slate-700/50 pb-2">
+                <div class="flex gap-1.5">
+                    <div class="w-3 h-3 rounded-full bg-red-500/80"></div>
+                    <div class="w-3 h-3 rounded-full bg-yellow-500/80"></div>
+                    <div class="w-3 h-3 rounded-full bg-green-500/80"></div>
+                </div>
+                <h4 class="text-slate-400 text-xs font-semibold uppercase tracking-widest ml-2">Console</h4>
+            </div>
+            <div id="logArea" class="text-xs font-mono overflow-y-auto max-h-48 space-y-1.5 px-1 py-1">
+                <p class="text-slate-500">Sistem siap. Menunggu input file...</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const inputFolder = document.getElementById('inputFolder');
+        const inputFile = document.getElementById('inputFile');
+        
+        const downloadContainer = document.getElementById('downloadContainer');
+        const btnDown1844 = document.getElementById('btnDown1844');
+        const btnDown4559 = document.getElementById('btnDown4559');
+        const btnDown60 = document.getElementById('btnDown60');
+        
+        const statusSection = document.getElementById('statusSection');
+        const loadingBarContainer = document.getElementById('loadingBarContainer');
+        const loadingBar = document.getElementById('loadingBar');
+        const loadingText = document.getElementById('loadingText');
+        const loadingPercent = document.getElementById('loadingPercent');
+        const logArea = document.getElementById('logArea');
+
+        const statFiles = document.getElementById('statFiles');
+        const statDewasa = document.getElementById('statDewasa');
+        const statLansia = document.getElementById('statLansia');
+        const statFiltered = document.getElementById('statFiltered');
+
+        let dataGabungan = [];
+        let counts = { filesProcessed: 0, dewasa: 0, lansia: 0 };
+
+        function colToIdx(letter) {
+            return XLSX.utils.decode_col(letter);
+        }
+
+        const COL_EO = colToIdx('EO');
+        const COL_GK = colToIdx('GK');
+        const COL_Q = colToIdx('Q');
+        const COL_R = colToIdx('R');
+        const COL_S = colToIdx('S');
+
+        function calculateAge(dobVal) {
+            if (!dobVal) return NaN;
+            
+            let birthDate;
+            if (dobVal instanceof Date) {
+                birthDate = dobVal; 
+            } else if (typeof dobVal === 'number') {
+                birthDate = new Date(Math.round((dobVal - 25569) * 86400 * 1000));
+            } else {
+                let str = String(dobVal).trim();
+                let match = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+                if (match) {
+                    if (match[1].length <= 2 && parseInt(match[1]) > 12) {
+                         birthDate = new Date(`${match[3]}-${match[2]}-${match[1]}`);
+                    } else {
+                         birthDate = new Date(str); 
+                    }
+                } else {
+                    birthDate = new Date(str);
+                }
+            }
+            
+            if (!birthDate || isNaN(birthDate.getTime())) return NaN;
+            
+            const today = new Date();
+            let age = today.getFullYear() - birthDate.getFullYear();
+            const m = today.getMonth() - birthDate.getMonth();
+            if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+                age--;
+            }
+            return age;
+        }
+
+        async function processFiles(files) {
+            if (files.length === 0) return;
+
+            statusSection.classList.remove('hidden');
+            loadingBarContainer.classList.remove('hidden');
+            downloadContainer.classList.add('hidden');
+            downloadContainer.classList.remove('flex');
+            
+            let processedCount = 0;
+            const totalFiles = files.length;
+            counts.filesProcessed = totalFiles;
+            statFiles.innerText = counts.filesProcessed;
+
+            log(`Mempersiapkan engine untuk ${totalFiles} file...`, 'info');
+
+            for (let f = 0; f < files.length; f++) {
+                const file = files[f];
+                
+                if (!file.name.match(/\.(xlsx|xls|csv)$/i)) {
+                    log(`Lewati: [${file.name}] format tidak didukung.`, 'warning');
+                    updateProgress(++processedCount, totalFiles);
+                    continue;
+                }
+
+                const fileNameLower = file.name.toLowerCase();
+                let type = null;
+
+                if (fileNameLower.includes('mature')) {
+                    type = 'dewasa';
+                } else if (fileNameLower.includes('elderly')) {
+                    type = 'lansia';
+                } else {
+                    log(`Lewati: [${file.name}] un-identified (tidak ada kata 'mature'/'elderly').`, 'warning');
+                    updateProgress(++processedCount, totalFiles);
+                    continue;
+                }
+
+                log(`Ekstraksi [${type.toUpperCase()}] ${file.name}...`);
+                
+                try {
+                    const data = await readFile(file);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const sheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[sheetName];
+                    
+                    const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: null, cellDates: true });
+
+                    const filtered = [];
+                    for (let i = 1; i < jsonData.length; i++) {
+                        const row = jsonData[i];
+                        if (!row) continue;
+                        
+                        let shouldKeep = false;
+                        
+                        if (type === 'dewasa') {
+                            const valEO = row[COL_EO];
+                            if (valEO === null || valEO === undefined || String(valEO).trim() === "") {
+                                shouldKeep = true;
+                            }
+                        } else if (type === 'lansia') {
+                            const valGK = row[COL_GK];
+                            if (valGK === null || valGK === undefined || String(valGK).trim() === "") {
+                                shouldKeep = true;
+                            }
+                        }
+
+                        if (shouldKeep) {
+                            const dobValue = row[COL_S];
+                            let usia = calculateAge(dobValue);
+                            
+                            if (isNaN(usia) && type === 'lansia') {
+                                usia = 60;
+                            } else if (isNaN(usia)) {
+                                usia = 0; 
+                            }
+
+                            let formattedTanggalLahir = "";
+                            if (dobValue instanceof Date) {
+                                formattedTanggalLahir = dobValue.toLocaleDateString('id-ID'); 
+                            } else {
+                                formattedTanggalLahir = dobValue || "";
+                            }
+
+                            filtered.push({
+                                "Q": row[COL_Q] || "",
+                                "R": row[COL_R] || "",
+                                "S": formattedTanggalLahir,
+                                "Usia": usia
+                            });
+                        }
+                    }
+
+                    dataGabungan = dataGabungan.concat(filtered);
+                    
+                    if (type === 'dewasa') counts.dewasa += filtered.length;
+                    else counts.lansia += filtered.length;
+
+                } catch (err) {
+                    console.error(err);
+                    log(`GAGAL: ${file.name} - ${err.message}`, 'error');
+                }
+
+                updateProgress(++processedCount, totalFiles);
+                updateStats();
+            }
+
+            loadingBarContainer.classList.add('hidden');
+            if (dataGabungan.length > 0) {
+                downloadContainer.classList.remove('hidden');
+                downloadContainer.classList.add('flex');
+                log(`Proses Selesai. Total ${dataGabungan.length} baris data berhasil dirangkum.`, 'success');
+            } else {
+                log('Selesai. Tidak ada data yang sesuai kriteria.', 'warning');
+            }
+        }
+
+        function readFile(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => resolve(e.target.result);
+                reader.onerror = (e) => reject(e);
+                reader.readAsArrayBuffer(file);
+            });
+        }
+
+        function updateProgress(current, total) {
+            const percent = Math.round((current / total) * 100);
+            loadingBar.style.width = percent + '%';
+            loadingText.innerText = `Memproses file ${current} dari ${total}...`;
+            loadingPercent.innerText = percent + '%';
+        }
+
+        function updateStats() {
+            statDewasa.innerText = counts.dewasa.toLocaleString('id-ID');
+            statLansia.innerText = counts.lansia.toLocaleString('id-ID');
+            statFiltered.innerText = dataGabungan.length.toLocaleString('id-ID');
+        }
+
+        function log(msg, type = 'normal') {
+            const p = document.createElement('p');
+            const time = new Date().toLocaleTimeString('id-ID', { hour12: false });
+            
+            let colorClass = 'text-green-400';
+            if (type === 'error') colorClass = 'text-red-400';
+            if (type === 'warning') colorClass = 'text-yellow-400';
+            if (type === 'info') colorClass = 'text-blue-400';
+            if (type === 'success') colorClass = 'text-emerald-300 font-bold';
+
+            p.className = `${colorClass} flex gap-2 items-start`;
+            p.innerHTML = `<span class="text-slate-600 opacity-60 flex-shrink-0">[${time}]</span> <span>${msg}</span>`;
+            
+            if (logArea.children.length === 1 && logArea.children[0].innerText.includes('Menunggu input')) {
+                logArea.innerHTML = '';
+            }
+            logArea.prepend(p);
+        }
+
+        inputFolder.addEventListener('change', (e) => {
+            processFiles(Array.from(e.target.files));
+            e.target.value = ''; 
+        });
+
+        inputFile.addEventListener('change', (e) => {
+            processFiles(Array.from(e.target.files));
+            e.target.value = '';
+        });
+
+        function doDownload(minAge, maxAge) {
+            const filteredData = dataGabungan.filter(item => item.Usia >= minAge && item.Usia <= maxAge);
+            
+            if (filteredData.length === 0) {
+                log(`Gagal ekspor: Kosong untuk rentang usia ${minAge}-${maxAge === 999 ? 'Keatas' : maxAge} tahun.`, 'warning');
+                return;
+            }
+            
+            log(`Menulis CSV (${minAge}-${maxAge === 999 ? 'Keatas' : maxAge} THN) sejumlah ${filteredData.length} baris...`, 'info');
+            
+            // Format Array Tanpa Header: [No, Q, R, S]
+            const finalData = filteredData.map((item, index) => [index + 1, item.Q, item.R, item.S]);
+            
+            const ws = XLSX.utils.aoa_to_sheet(finalData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Data");
+            
+            const fileName = `dataindra.csv`;
+            XLSX.writeFile(wb, fileName, { bookType: 'csv' });
+            log(`Sukses mengunduh ${fileName}!`, 'success');
+        }
+
+        btnDown1844.addEventListener('click', () => doDownload(18, 44));
+        btnDown4559.addEventListener('click', () => doDownload(45, 59));
+        btnDown60.addEventListener('click', () => doDownload(60, 999));
+    </script>
+</body>
+</html>
