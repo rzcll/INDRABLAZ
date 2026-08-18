@@ -280,10 +280,10 @@
 
                 if (fileNameLower.includes('mature')) {
                     type = 'dewasa';
-                } else if (fileNameLower.includes('elderly')) {
+                } else if (fileNameLower.includes('elderly') || fileNameLower.includes('lansia')) {
                     type = 'lansia';
                 } else {
-                    log(`Lewati: [${file.name}] un-identified (tidak ada kata 'mature'/'elderly').`, 'warning');
+                    log(`Lewati: [${file.name}] un-identified (tidak ada kata 'mature', 'elderly', atau 'lansia').`, 'warning');
                     updateProgress(++processedCount, totalFiles);
                     continue;
                 }
